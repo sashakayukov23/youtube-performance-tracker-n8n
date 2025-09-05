@@ -1,0 +1,569 @@
+{
+  "name": "YT-Performance-Tracker_n8n(no_crdt)",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/youtube/v3/videos",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "part",
+              "value": "snippet,statistics,contentDetails,status,topicDetails,recordingDetails,liveStreamingDetails,localizations,player"
+            },
+            {
+              "name": "id",
+              "value": "={{ $json.videoid }}"
+            },
+            {
+              "name": "key",
+              "value": "<your api key>"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        112,
+        528
+      ],
+      "id": "896676e9-573d-4ed4-92dc-7e0579025be0",
+      "name": "Get Video Data"
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/youtube/v3/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "part",
+              "value": "snippet"
+            },
+            {
+              "name": "maxResults",
+              "value": "50"
+            },
+            {
+              "name": "order",
+              "value": "viewCount"
+            },
+            {
+              "name": "publishedAfter",
+              "value": "={{ $now.minus({days: 7}).startOf('day').toISO() }}"
+            },
+            {
+              "name": "publishedBefore",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "name": "q",
+              "value": "={{ $json.chatInput }}"
+            },
+            {
+              "name": "type",
+              "value": "video"
+            },
+            {
+              "name": "videoDuration",
+              "value": "={{ $('Format Parser').last().json.keyword }}"
+            },
+            {
+              "name": "key",
+              "value": "<your api key>"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        656,
+        112
+      ],
+      "id": "6bcb2587-fb68-4cb0-a6ac-0d58f5b5f9c2",
+      "name": "Get Video IDs"
+    },
+    {
+      "parameters": {
+        "content": "# Kickoff\n### Enter a topic + format (short / medium / long) to start the search\nExample: f1 shorts",
+        "width": 304,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -272,
+        80
+      ],
+      "typeVersion": 1,
+      "id": "4ae6b974-d32d-49d9-ad56-8bcae068f3ef",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "# Format Parser\n### Detects type, strips it from the text, and returns the cleaned query + selected length.",
+        "height": 144,
+        "width": 272,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        272,
+        -64
+      ],
+      "typeVersion": 1,
+      "id": "77361360-24e7-4ec2-a19a-cff18d1d943a",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "# Find Videos\n### Calls YouTube Search to grab the most-viewed results from the last 7 days (IDs only)\n",
+        "height": 144,
+        "width": 272,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        624,
+        -64
+      ],
+      "typeVersion": 1,
+      "id": "8b41be89-9e4e-45cc-9a78-7ad8ec0aeb68",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "# ID Collector\n### Extracts just the videoId values to feed the next request.",
+        "height": 144,
+        "width": 272,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1120,
+        96
+      ],
+      "typeVersion": 1,
+      "id": "80e47522-c4f6-4431-8e23-b3ff43b0742e",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "# Fetch Video Stats\n### Uses the Videos endpoint to get titles, channels, views, likes, comments, thumbnails, etc.",
+        "height": 144,
+        "width": 320,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -288,
+        528
+      ],
+      "typeVersion": 1,
+      "id": "b145527c-14c7-4fb8-8ab1-edd64af3236d",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "# Metric Unpacker\n### Normalizes the API response to the exact fields we use downstream.",
+        "height": 128,
+        "width": 304,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        304,
+        688
+      ],
+      "typeVersion": 1,
+      "id": "4c01d723-1bbf-4bf2-8f13-a83d2db71e43",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "# Engagement Scorer\n### Simple, weighted engagement metric that separates winners.",
+        "height": 128,
+        "width": 352,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        528,
+        368
+      ],
+      "typeVersion": 1,
+      "id": "d8903114-6a01-45bc-9e10-b00f41d2f974",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "# Airtable Sync\n### Writes everything into the Airtable base so you can sort, filter, and report.",
+        "width": 272,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1120,
+        496
+      ],
+      "typeVersion": 1,
+      "id": "f04b18a9-77b1-4a99-83db-037702e0b5ac",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        112,
+        112
+      ],
+      "id": "2e221a7d-8f2a-42b0-b6c2-69059e85cce7",
+      "name": "Chat Request",
+      "webhookId": "b2ce4f2b-af46-40ba-bdee-d5ba62278ae3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.flatMap(item => {\n  const chatInput = item.json?.chatInput ?? '';\n  const lowerInput = chatInput.toLowerCase();\n\n  let keyword = '';\n  let cleanedInput = chatInput;\n\n  // find one of: short/shorts, medium, long\n  const m = lowerInput.match(/\\b(shorts?|medium|long)\\b/);\n  if (m) {\n    const token = m[0];\n    if (/short/.test(token)) keyword = 'short';\n    else if (token === 'medium') keyword = 'medium';\n    else if (token === 'long') keyword = 'long';\n\n    // remove the matched token from the original string (case-insensitive)\n    const removeRe = new RegExp(`\\\\b${token}\\\\b`, 'ig');\n    cleanedInput = chatInput.replace(removeRe, '').trim().replace(/\\s{2,}/g, ' ');\n  }\n\n  return [\n    { json: { chatInput: cleanedInput } },\n    { json: { keyword: keyword } },\n  ];\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        112
+      ],
+      "id": "3d9006b9-dcca-4fd9-beed-c09aa49eb2c4",
+      "name": "Format Parser"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.flatMap(item => \n  (item.json?.items || []).map(videoItem => ({\n    json: {\n      videoid: videoItem?.id?.videoId || null\n    }\n  }))\n);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        112
+      ],
+      "id": "a77f2140-7eb0-47b6-9328-94c104ca19fc",
+      "name": "ID Collector"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.flatMap(item =>\n  (item.json?.items ?? []).map(videoItem => {\n    const sn = videoItem.snippet ?? {};\n    const st = videoItem.statistics ?? {};\n    const id =\n      (typeof videoItem.id === 'object' ? videoItem.id?.videoId : videoItem.id) || '';\n\n    // pick the best available thumbnail\n    const tn = sn.thumbnails ?? {};\n    const thumb =\n      tn.maxres?.url || tn.standard?.url || tn.high?.url || tn.medium?.url || tn.default?.url || '';\n\n    return {\n      json: {\n        channelTitle: sn.channelTitle || '',\n        title: (sn.title || '').trim(),\n        viewCount: Number(st.viewCount || 0),\n        likeCount: Number(st.likeCount || 0),\n        commentCount: Number(st.commentCount || 0),\n        youtubeUrl: `https://www.youtube.com/watch?v=${id}`,\n        Thumbnail: thumb,\n      },\n    };\n  }),\n);\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        528
+      ],
+      "id": "7e8ae3a8-fc74-44fb-a95f-cf1caf53c41e",
+      "name": "Metric Unpacker"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.map(item => {\n  const viewCount    = parseInt(String(item.json?.viewCount   || '0'), 10);\n  const likeCount    = parseInt(String(item.json?.likeCount    || '0'), 10);\n  const commentCount = parseInt(String(item.json?.commentCount || '0'), 10);\n\n  let performance = 0;\n\n  if (viewCount > 0) {\n    // Weighted engagement per 1,000 views (comments carry more signal)\n    // Keep scale so: 80 ≈ 8% engagement, 60 ≈ 6%, etc.\n    const engagementRate = ((likeCount + 6 * commentCount) / viewCount) * 1000; // comment weight x6\n    performance = Math.min(Math.max(engagementRate, 0), 100);\n  }\n\n  const roundedPerformance = Math.round(performance);\n\n  let performanceText = \"💀 Dead\";\n\n  // Thresholds aligned to realistic YouTube engagement (per 1,000 views)\n  if (roundedPerformance >= 80) {\n    performanceText = \"🤯 OMG\";         // 8%+ engagement = truly exceptional/viral\n  } else if (roundedPerformance >= 60) {\n    performanceText = \"🔥 On Fire\";     // 6%+ engagement = explosive performance\n  } else if (roundedPerformance >= 40) {\n    performanceText = \"⚡ Dominating\";  // 4%+ engagement = dominating\n  } else if (roundedPerformance >= 30) {\n    performanceText = \"⭐ Great\";        // 3%+ engagement = great\n  } else if (roundedPerformance >= 20) {\n    performanceText = \"💪 Strong\";      // 2%+ engagement = strong\n  } else if (roundedPerformance >= 15) {\n    performanceText = \"👍 Good\";        // 1.5%+ engagement = good\n  } else if (roundedPerformance >= 10) {\n    performanceText = \"🙂 Decent\";      // 1%+ engagement = decent\n  } else if (roundedPerformance >= 5) {\n    performanceText = \"😶 Average\";     // 0.5%+ engagement = average\n  } else {\n    // Very low banding (0–4%)\n    switch (roundedPerformance) {\n      case 0: performanceText = \"💀 Dead\";      break;\n      case 1: performanceText = \"😴 Asleep\";    break;\n      case 2: performanceText = \"😐 Meh\";       break;\n      case 3: performanceText = \"😕 Not Great\"; break;\n      case 4: performanceText = \"☹️ Weak\";     break;\n      default: performanceText = \"💀 Dead\";\n    }\n  }\n\n  return {\n    json: {\n      viewCount: viewCount,\n      likeCount: likeCount,\n      commentCount: commentCount,\n      performance: roundedPerformance,\n      performanceText: performanceText\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        656,
+        528
+      ],
+      "id": "f43ed0d1-9d09-408b-a1f8-1d7daf914b58",
+      "name": "Engagement Scorer"
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "paste-from-url",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "paste-from-url",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Title": "={{ $('Metric Unpacker').item.json.title }}",
+            "Channel": "={{ $('Metric Unpacker').item.json.channelTitle }}",
+            "Type": "={{ $('Format Parser').last().json.keyword }}",
+            "Views": "={{ $json.viewCount }}",
+            "Likes": "={{ $json.likeCount }}",
+            "Comments": "={{ $json.commentCount }}",
+            "Performance": "={{ $json.performanceText }}",
+            "Thumbnail": "={{ $('Metric Unpacker').item.json.Thumbnail }}",
+            "URL": "={{ $('Metric Unpacker').item.json.youtubeUrl }}",
+            "Search Term": "={{ $('Format Parser').first().json.chatInput }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Type",
+              "displayName": "Type",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "short",
+                  "value": "short"
+                },
+                {
+                  "name": "medium",
+                  "value": "medium"
+                },
+                {
+                  "name": "long",
+                  "value": "long"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Views",
+              "displayName": "Views",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Likes",
+              "displayName": "Likes",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Comments",
+              "displayName": "Comments",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Performance",
+              "displayName": "Performance",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Thumbnail",
+              "displayName": "Thumbnail",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "URL",
+              "displayName": "URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Search Term",
+              "displayName": "Search Term",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        944,
+        528
+      ],
+      "id": "4384e69c-4b6d-4eaa-be86-dc86a7b4893a",
+      "name": "Airtable Sync",
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "b3vZegzqt4a0WVcm",
+          "name": "Airtable Personal Access Token account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get Video Data": {
+      "main": [
+        [
+          {
+            "node": "Metric Unpacker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Video IDs": {
+      "main": [
+        [
+          {
+            "node": "ID Collector",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Request": {
+      "main": [
+        [
+          {
+            "node": "Format Parser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Parser": {
+      "main": [
+        [
+          {
+            "node": "Get Video IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ID Collector": {
+      "main": [
+        [
+          {
+            "node": "Get Video Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Metric Unpacker": {
+      "main": [
+        [
+          {
+            "node": "Engagement Scorer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Engagement Scorer": {
+      "main": [
+        [
+          {
+            "node": "Airtable Sync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "627856a1-e1b4-467d-a944-a232da3442e1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1ed5dc1098b3d21f974d87e6b70d5c49599a30bd9c91b5488eba5364c8f48dd1"
+  },
+  "id": "1IxkHaAXz7TjatCP",
+  "tags": []
+}
